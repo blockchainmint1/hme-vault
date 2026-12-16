@@ -18,6 +18,7 @@ import { QrCode } from "@/components/wallet/QrCode";
 import { AnimatedQr } from "@/components/vault/AnimatedQr";
 import { PAIRING_PART_SIZE } from "@/lib/signer/qr-parts";
 import { Unlocked } from "@/components/vault/Unlocked";
+import { KeyExport } from "@/components/vault/KeyExport";
 import { useVault } from "@/lib/vault/vault-context";
 import { lockTypedText } from "@/lib/vault/format";
 import { assessPassword } from "@/lib/security/password-strength";
@@ -426,6 +427,8 @@ function SeedPage() {
             </CardContent>
           </Card>
         )}
+
+        {revealable && <KeyExport seed={seed} />}
 
         <Card>
           <CardHeader>

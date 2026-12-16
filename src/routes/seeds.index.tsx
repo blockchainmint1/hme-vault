@@ -72,6 +72,7 @@ function SeedsPage() {
                     {s.words.split(" ").length} words · {s.fingerprint}
                     {s.sharedAt ? " · copy given" : ""}
                     {s.pocketShares?.length ? " · pocket shared" : ""}
+                    {s.keyExports?.length ? " · key exported" : ""}
                     {s.handsOff ? " · hands-off" : ""}
                     {s.passphrase ? " · + passphrase" : ""}
                   </p>

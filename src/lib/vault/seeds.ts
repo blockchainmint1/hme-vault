@@ -18,6 +18,7 @@ import { payments } from "bitcoinjs-lib";
 import { NETWORKS } from "../signer/networks";
 import { lockText, normalizeSeed } from "./format";
 import { mergeSecrets, validateSecret, MAX_VAULT_CHARS, type SecretEntry } from "./secrets";
+import { cleanKeyExport, MAX_KEY_EXPORTS, type KeyExportRecord } from "./key-export";
 
 export interface SeedEntry {
   id: string;
@@ -39,6 +40,12 @@ export interface SeedEntry {
    * lives in the locked vault only and is never put in a shared copy.
    */
   pocketShares?: PocketShare[];
+  /**
+   * Single private keys this Vault showed as a QR (network, path, address, public
+   * key, owner's name and notes). Never the private key. Lives in the locked vault
+   * and the owner's backups only; never put in a shared copy.
+   */
+  keyExports?: KeyExportRecord[];
 }
 
 /** One record of a pocket shown to a service. `at` is Unix milliseconds. */
@@ -205,12 +212,14 @@ export function parsePayload(text: string): VaultPayload {
       (s.passphrase !== undefined && typeof s.passphrase !== "string") ||
       (s.sharedAt !== undefined && !Number.isFinite(s.sharedAt)) ||
       (s.handsOff !== undefined && s.handsOff !== true) ||
-      (s.pocketShares !== undefined && !Array.isArray(s.pocketShares))
+      (s.pocketShares !== undefined && !Array.isArray(s.pocketShares)) ||
+      (s.keyExports !== undefined && !Array.isArray(s.keyExports))
     )
       throw new Error("Invalid seed in backup.");
     const words = normalizeSeed(s.words);
     const passphrase = s.passphrase || undefined;
     const pocketShares = (s.pocketShares ?? []).map(cleanShare).slice(-MAX_POCKET_SHARES);
+    const keyExports = (s.keyExports ?? []).map(cleanKeyExport).slice(-MAX_KEY_EXPORTS);
     // Never trust a stored fingerprint: a crafted backup could disguise a look-alike seed.
     const entry: SeedEntry = {
       id: s.id.slice(0, 64),
@@ -222,6 +231,7 @@ export function parsePayload(text: string): VaultPayload {
       ...(s.sharedAt !== undefined ? { sharedAt: s.sharedAt } : {}),
       ...(s.handsOff === true ? { handsOff: true as const } : {}),
       ...(pocketShares.length ? { pocketShares } : {}),
+      ...(keyExports.length ? { keyExports } : {}),
     };
     if (seeds.some((e) => sameSeed(e, entry))) continue;
     seeds.push(entry);
@@ -260,7 +270,32 @@ const sameSeed = (a: SeedEntry, b: SeedEntry) =>
   normalizeSeed(a.words) === normalizeSeed(b.words) &&
   (a.passphrase ?? "") === (b.passphrase ?? "");
 
-/** Merge restored seeds in; a seed with the same words + passphrase is skipped. */
+/**
+ * A backup of a seed this vault already holds adds only its sharing history:
+ * copy-given date, pocket shares and key-export records. Existing records win,
+ * and the seed's words, name and hands-off setting are never touched.
+ */
+export function mergeSharingRecords(mine: SeedEntry, theirs: SeedEntry): SeedEntry {
+  const out: SeedEntry = { ...mine };
+  if (theirs.sharedAt !== undefined && theirs.sharedAt > (mine.sharedAt ?? -Infinity))
+    out.sharedAt = theirs.sharedAt;
+  const shareKey = (p: PocketShare) => `${p.pocket}|${p.at}|${p.service}`;
+  const shares = new Map((mine.pocketShares ?? []).map((p) => [shareKey(p), p]));
+  for (const p of theirs.pocketShares ?? [])
+    if (!shares.has(shareKey(p))) shares.set(shareKey(p), p);
+  if (shares.size)
+    out.pocketShares = [...shares.values()].sort((a, b) => a.at - b.at).slice(-MAX_POCKET_SHARES);
+  const keys = new Map((mine.keyExports ?? []).map((k) => [k.id, k]));
+  for (const k of theirs.keyExports ?? []) if (!keys.has(k.id)) keys.set(k.id, k);
+  if (keys.size)
+    out.keyExports = [...keys.values()].sort((a, b) => a.at - b.at).slice(-MAX_KEY_EXPORTS);
+  return out;
+}
+
+/**
+ * Merge restored seeds in; a seed with the same words + passphrase is skipped,
+ * keeping only any sharing history the backup has that this vault lacks.
+ */
 export function mergeSeeds(
   existing: SeedEntry[],
   incoming: SeedEntry[],
@@ -269,8 +304,11 @@ export function mergeSeeds(
   let added = 0;
   let skipped = 0;
   for (const s of incoming) {
-    if (out.some((e) => sameSeed(e, s))) skipped++;
-    else {
+    const at = out.findIndex((e) => sameSeed(e, s));
+    if (at >= 0) {
+      out[at] = mergeSharingRecords(out[at]!, s);
+      skipped++;
+    } else {
       out.push(out.some((e) => e.id === s.id) ? { ...s, id: crypto.randomUUID() } : s);
       added++;
     }
