@@ -1,5 +1,7 @@
 # Roadmap — HME Seed Vault
 
+- [x] Unpack APK 1.0.6 (2026-12-17): GitHub run 49940377076/artifact 17063638742, source 78702b7e2fcfda05b488ec399840007a70d68375; archive digest/SHA256SUMS and established v2 signature match; versionCode 26101944, minSdk 28, zero network permissions, backup exclusions, vault.local and new key-export markers verified. APK and independent-review report supplied in Files. Public download stays 1.0.5 pending exact-binary reviewer clearance and phone checks.
+
 - [x] Owner help file (2026-12-17): added a source-checked plain-English feature map, QR/sharing safety, backup contents, troubleshooting and released-versus-next-APK distinctions; linked from README and supplied as a standalone file. Documentation only; no app/APK/publication change.
 
 - [x] Auditor conditions for "Export one private key" (rev 60–61, owner decisions 2026-12-16): hardened defaults for every network (LTC m/44' by owner choice), must-tick soft-path acknowledgement enforced in `peelPrivateKey`, hands-off refusal in the core, key wipe after derivation, key-shaped names/notes refused, EIP-55 on Receive, dummy network-hint fixture, cross-spawn 7.1.2 and vite 8.4.4 (bun audit critical gate passes). Version 1.0.6 announced; download stays 1.0.5. 723 tests, prettier, eslint, typecheck, build pass; preview click-through done.
