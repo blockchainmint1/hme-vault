@@ -1,7 +1,7 @@
 {
   "name": "tanstack_start_ts",
   "private": true,
-  "version": "1.0.5",
+  "version": "1.0.6",
   "sideEffects": [
     "src/styles.css"
   ],
@@ -116,7 +116,7 @@
     "sharp": "^0.35.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "^8.0.16",
+    "vite": "^8.4.4",
     "vitest": "^5.0.5"
   }
 }

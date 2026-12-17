@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Fingerprint, KeyRound, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +28,7 @@ import {
   pathHasSoftStep,
   peelPrivateKey,
   recordKeyExport,
+  softPathAccount,
   type KeyCoin,
   type KeyExportRecord,
   type PeeledKey,
@@ -45,6 +47,19 @@ const COIN_LABELS: Record<KeyCoin, string> = {
   TRON: "TRON",
 };
 
+const HARDENED_NOTE =
+  "Default paths are hardened: this key can't be combined with a pairing code to reach other addresses. Your paired wallet won't show this address; use the address shown here.";
+
+/** The exact sentence the owner must tick for a path with a non-hardened step. */
+function softPathAcknowledgement(coin: KeyCoin, path: string): string {
+  const account = softPathAccount(path);
+  const scope =
+    account === null
+      ? `every address on the same branch of ${COIN_LABELS[coin]}`
+      : `every address in account ${account} of ${COIN_LABELS[coin]}`;
+  return `I understand that anyone holding this key plus this seed's pairing code can spend ${scope} on this seed`;
+}
+
 const ACCOUNT_WARNING =
   "This path is an ordinary address key. Anyone who holds it together with a watch-only pairing code from this seed (for example a wallet you paired) can work out every other key in the same account. Treat that whole account as shared, not just this address.";
 
@@ -62,6 +77,7 @@ export function KeyExport({ seed }: { seed: SeedEntry }) {
   const [notes, setNotes] = useState("");
   const [confirmName, setConfirmName] = useState("");
   const [cred, setCred] = useState("");
+  const [softOk, setSoftOk] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [bio, setBio] = useState(false);
@@ -79,6 +95,7 @@ export function KeyExport({ seed }: { seed: SeedEntry }) {
     setNotes("");
     setConfirmName("");
     setCred("");
+    setSoftOk(false);
     setErr("");
   }
 
@@ -96,13 +113,15 @@ export function KeyExport({ seed }: { seed: SeedEntry }) {
   } catch {
     cleanPath = "";
   }
-  const ready = cleanPath !== "" && confirmName === seed.name && !busy;
+  const ready = cleanPath !== "" && confirmName === seed.name && !busy && (!soft || softOk);
 
   async function reveal() {
     setErr("");
     setBusy(true);
     try {
-      const key = await peelPrivateKey(seed.words, seed.passphrase ?? "", coin, cleanPath);
+      const key = await peelPrivateKey(seed, coin, cleanPath, {
+        acknowledgeSoftPath: soft && softOk,
+      });
       // Record first: if the record can't be saved, the key is not shown.
       await save(
         recordKeyExport(seeds, seed.id, {
@@ -162,6 +181,7 @@ export function KeyExport({ seed }: { seed: SeedEntry }) {
                 const next = v as KeyCoin;
                 if (path === DEFAULT_KEY_PATH[coin]) setPath(DEFAULT_KEY_PATH[next]);
                 setCoin(next);
+                setSoftOk(false);
               }}
             >
               <SelectTrigger id="kx-coin">
@@ -183,12 +203,31 @@ export function KeyExport({ seed }: { seed: SeedEntry }) {
               autoCorrect="off"
               spellCheck={false}
               value={path}
-              onChange={(e) => setPath(e.target.value)}
+              onChange={(e) => {
+                setPath(e.target.value);
+                setSoftOk(false);
+              }}
             />
+            <p className="text-xs text-muted-foreground">{HARDENED_NOTE}</p>
             {!cleanPath && (
               <p className="text-sm text-destructive">Enter a path like m/44'/60'/0'/0/0.</p>
             )}
-            {soft && <p className="text-xs text-destructive">{ACCOUNT_WARNING}</p>}
+            {soft && (
+              <>
+                <p className="text-xs text-destructive">{ACCOUNT_WARNING}</p>
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
+                  <Checkbox
+                    id="kx-soft"
+                    className="mt-0.5"
+                    checked={softOk}
+                    onCheckedChange={(v) => setSoftOk(v === true)}
+                  />
+                  <Label htmlFor="kx-soft" className="text-xs leading-snug text-destructive">
+                    {softPathAcknowledgement(coin, cleanPath)}
+                  </Label>
+                </div>
+              </>
+            )}
             <Label htmlFor="kx-name">Name for your record (optional)</Label>
             <Input
               id="kx-name"
@@ -203,6 +242,7 @@ export function KeyExport({ seed }: { seed: SeedEntry }) {
               maxLength={MAX_KEY_EXPORT_NOTES}
               onChange={(e) => setNotes(e.target.value)}
             />
+            <p className="text-xs text-muted-foreground">Never paste the private key here.</p>
             <Label htmlFor="kx-confirm">Type “{seed.name}” to confirm</Label>
             <Input
               id="kx-confirm"
@@ -299,10 +339,15 @@ export function KeyExport({ seed }: { seed: SeedEntry }) {
                       maxLength={MAX_KEY_EXPORT_NOTES}
                       onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
                     />
+                    <p className="text-xs text-muted-foreground">
+                      Never paste the private key here.
+                    </p>
+                    {err && <p className="text-sm text-destructive">{err}</p>}
                     <div className="flex gap-2">
                       <Button
                         size="sm"
                         onClick={async () => {
+                          setErr("");
                           try {
                             await save(
                               annotateKeyExport(
@@ -334,6 +379,11 @@ export function KeyExport({ seed }: { seed: SeedEntry }) {
                         {COIN_LABELS[k.coin]} · <span className="font-mono">{k.path}</span> ·{" "}
                         {new Date(k.at).toLocaleDateString()}
                       </p>
+                      {k.soft && (
+                        <p className="text-xs font-medium text-destructive">
+                          Whole account exposed
+                        </p>
+                      )}
                       <p className="break-all font-mono text-xs select-text">{k.address}</p>
                       <p className="break-all font-mono text-xs text-muted-foreground select-text">
                         Public key {k.publicKey}

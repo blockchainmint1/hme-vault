@@ -15,6 +15,7 @@ import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { secp256k1 } from "@noble/curves/secp256k1";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { payments } from "bitcoinjs-lib";
+import { getAddress } from "viem";
 import { NETWORKS } from "../signer/networks";
 import { lockText, normalizeSeed } from "./format";
 import { mergeSecrets, validateSecret, MAX_VAULT_CHARS, type SecretEntry } from "./secrets";
@@ -442,7 +443,13 @@ export async function receivingAddress(
   const common = { fingerprint: pairing.fp };
   if (coin === "SOL") return { ...common, ...pairing.sol, format: "Solana · fixed address" };
   if (coin === "EVM" || coin === "ZCU")
-    return { ...common, address: pairing.evm.address, path: pairing.evm.path, format: "EVM" };
+    // EIP-55 casing for display only; the pairing payload itself is unchanged.
+    return {
+      ...common,
+      address: getAddress(pairing.evm.address),
+      path: pairing.evm.path,
+      format: "EVM",
+    };
   const purpose = coin === "BTC" || coin === "LTC" ? "84" : "44";
   const coinType = {
     TXC: 696969,

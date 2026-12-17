@@ -6,7 +6,7 @@
  * The next APK's own version lives in package.json and must never be older than APK_VERSION.
  * The signing-certificate fingerprint stays the same for every release signed with Vault's key.
  */
-export const APK_VERSION = "1.0.5";
+export const APK_VERSION = "1.0.6";
 export const APK_SHA256 = "4723d5c1441d212960329a903af62d90418ef4b9581cb7df289f3ade7aa8337f";
 export const SIGNING_CERT_SHA256 =
   "6a7c4e47173911aafc20db541ad23a530b898e87be66e1ab095d529addfd5498";

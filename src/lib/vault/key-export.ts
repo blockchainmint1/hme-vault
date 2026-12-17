@@ -17,6 +17,9 @@ import { encodeCashAddrP2PKH } from "./cashaddr";
 import { normalizeSeed } from "./format";
 import type { SeedEntry } from "./seeds";
 
+/** What peeling needs from a seed; hands-off seeds are refused here, not only on screen. */
+export type PeelableSeed = Pick<SeedEntry, "words" | "passphrase" | "handsOff">;
+
 /** secp256k1 networks only. Solana keys use another curve and are not offered. */
 export const KEY_COINS = [
   "TXC",
@@ -32,18 +35,23 @@ export const KEY_COINS = [
 ] as const;
 export type KeyCoin = (typeof KEY_COINS)[number];
 
-/** Suggested first-address path per network; the owner may type any valid path. */
+/**
+ * Suggested path per network; the owner may type any valid path. Every default is hardened at
+ * every step, so the exported key cannot be combined with a paired account xpub to reach other
+ * keys. These addresses are deliberately outside what pairing and Receive show.
+ * LTC uses purpose 44 (L… address) by owner decision, 2026-12-16.
+ */
 export const DEFAULT_KEY_PATH: Record<KeyCoin, string> = {
-  TXC: "m/44'/696969'/0'/0/0",
-  ISK: "m/44'/969696'/0'/0/0",
-  BTC: "m/84'/0'/0'/0/0",
-  LTC: "m/84'/2'/0'/0/0",
-  DOGE: "m/44'/3'/0'/0/0",
-  BCH: "m/44'/145'/0'/0/0",
-  DASH: "m/44'/5'/0'/0/0",
-  EVM: "m/44'/60'/0'/0/0",
-  ZCU: "m/44'/60'/0'/0/0",
-  TRON: "m/44'/195'/0'/0/0",
+  TXC: "m/44'/696969'/0'/0'/0'",
+  ISK: "m/44'/969696'/0'/0'/0'",
+  BTC: "m/84'/0'/0'/0'/0'",
+  LTC: "m/44'/2'/0'/0'/0'",
+  DOGE: "m/44'/3'/0'/0'/0'",
+  BCH: "m/44'/145'/0'/0'/0'",
+  DASH: "m/44'/5'/0'/0'/0'",
+  EVM: "m/44'/60'/0'/0'/0'",
+  ZCU: "m/44'/60'/0'/0'/0'",
+  TRON: "m/44'/195'/0'/0'/0'",
 };
 
 /** WIF version bytes (compressed keys). EVM and TRON use raw hex instead. */
@@ -86,6 +94,48 @@ export function pathHasSoftStep(path: string): boolean {
     .slice(1)
     .some((p) => !p.endsWith("'"));
 }
+
+/**
+ * For a standard path (purpose, coin and account all hardened) with a soft step after them,
+ * the account number whose keys are all exposed. Null when the path has another shape.
+ */
+export function softPathAccount(path: string): number | null {
+  const parts = normalizeKeyPath(path).split("/").slice(1);
+  if (parts.length < 4 || !parts.slice(0, 3).every((p) => p.endsWith("'"))) return null;
+  return Number.parseInt(parts[2] ?? "", 10);
+}
+
+const B58 = "1-9A-HJ-NP-Za-km-z";
+const WIF_LIKE = new RegExp(`(?<![${B58}])[${B58}]{51,52}(?![${B58}])`, "g");
+const HEX_KEY_LIKE = /(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])/;
+
+/** True when text holds something shaped like a private key: a WIF or 64 hex characters. */
+export function looksLikePrivateKey(text: string): boolean {
+  if (HEX_KEY_LIKE.test(text)) return true;
+  for (const token of text.match(WIF_LIKE) ?? []) {
+    if (/^[5KLQTcx]/.test(token)) return true;
+    try {
+      // Any coin's WIF: version byte + 32-byte key (+ compression flag), valid checksum.
+      const n = base58check(sha256).decode(token).length;
+      if (n === 33 || n === 34) return true;
+    } catch {
+      // not a checksummed key
+    }
+  }
+  return false;
+}
+
+export const PRIVATE_KEY_IN_NOTE =
+  "That looks like a private key. Never paste a private key into the name or notes.";
+
+function assertNoPrivateKey(...texts: (string | undefined)[]): void {
+  if (texts.some((t) => t !== undefined && looksLikePrivateKey(t)))
+    throw new Error(PRIVATE_KEY_IN_NOTE);
+}
+
+export const HANDS_OFF_KEY_EXPORT = "This seed is hands-off; its keys can't be exported.";
+export const SOFT_PATH_NOT_ACKNOWLEDGED =
+  "This path has a non-hardened step. Tick the box to confirm you understand the risk.";
 
 export interface PeeledKey {
   coin: KeyCoin;
@@ -136,35 +186,48 @@ function addressFor(coin: KeyCoin, path: string, publicKey: Uint8Array) {
   return { address, addressFormat };
 }
 
-/** Derive exactly one private key. The caller shows it and then drops it. */
+/**
+ * Derive exactly one private key. The caller shows it and then drops it.
+ * Refuses hands-off seeds, and refuses a path with a non-hardened step unless the owner has
+ * acknowledged that the whole account is exposed.
+ */
 export async function peelPrivateKey(
-  words: string,
-  passphrase: string,
+  entry: PeelableSeed,
   coin: KeyCoin,
   pathInput: string,
+  options: { acknowledgeSoftPath: boolean } = { acknowledgeSoftPath: false },
 ): Promise<PeeledKey> {
+  if (entry.handsOff === true) throw new Error(HANDS_OFF_KEY_EXPORT);
   if (!KEY_COINS.includes(coin)) throw new Error("Unsupported network.");
   const path = normalizeKeyPath(pathInput);
-  const seed = await mnemonicToSeed(normalizeSeed(words), passphrase);
-  const node = HDKey.fromMasterSeed(seed).derive(path);
+  if (pathHasSoftStep(path) && options.acknowledgeSoftPath !== true)
+    throw new Error(SOFT_PATH_NOT_ACKNOWLEDGED);
+  const seed = await mnemonicToSeed(normalizeSeed(entry.words), entry.passphrase ?? "");
+  const root = HDKey.fromMasterSeed(seed);
   seed.fill(0);
-  if (!node.privateKey || !node.publicKey) throw new Error("Could not derive this key.");
-  const wif = WIF[coin];
-  const raw = hex(node.privateKey);
-  const privateKey =
-    wif === undefined
-      ? coin === "TRON"
-        ? raw
-        : `0x${raw}`
-      : base58check(sha256).encode(Uint8Array.of(wif, ...node.privateKey, 0x01));
-  return {
-    coin,
-    path,
-    privateKey,
-    privateKeyFormat: wif === undefined ? "Raw hex private key" : "WIF · compressed",
-    publicKey: hex(node.publicKey),
-    ...addressFor(coin, path, node.publicKey),
-  };
+  const node = root.derive(path);
+  root.wipePrivateData();
+  try {
+    if (!node.privateKey || !node.publicKey) throw new Error("Could not derive this key.");
+    const wif = WIF[coin];
+    const raw = hex(node.privateKey);
+    const privateKey =
+      wif === undefined
+        ? coin === "TRON"
+          ? raw
+          : `0x${raw}`
+        : base58check(sha256).encode(Uint8Array.of(wif, ...node.privateKey, 0x01));
+    return {
+      coin,
+      path,
+      privateKey,
+      privateKeyFormat: wif === undefined ? "Raw hex private key" : "WIF · compressed",
+      publicKey: hex(node.publicKey),
+      ...addressFor(coin, path, node.publicKey),
+    };
+  } finally {
+    node.wipePrivateData();
+  }
 }
 
 /** Non-secret record that one key left this Vault. Never holds the private key. */
@@ -178,6 +241,8 @@ export interface KeyExportRecord {
   at: number;
   name: string;
   notes?: string;
+  /** Present when the path has a non-hardened step: the whole account is exposed. */
+  soft?: true;
 }
 
 export const MAX_KEY_EXPORTS = 50;
@@ -235,6 +300,8 @@ export function cleanKeyExport(x: unknown): KeyExportRecord {
     at: r["at"] as number,
     name: cleanText(r["name"], MAX_KEY_EXPORT_NAME, false) || `${coin} ${path}`,
     ...(notes ? { notes } : {}),
+    // Always recomputed from the path, so a crafted backup can't hide or fake it.
+    ...(pathHasSoftStep(path) ? { soft: true as const } : {}),
   };
 }
 
@@ -244,6 +311,7 @@ export function recordKeyExport(
   seedId: string,
   record: KeyExportRecord,
 ): SeedEntry[] {
+  assertNoPrivateKey(record.name, record.notes);
   const entry = cleanKeyExport(record);
   return seeds.map((s) =>
     s.id === seedId
@@ -260,6 +328,7 @@ export function annotateKeyExport(
   name: string,
   notes: string,
 ): SeedEntry[] {
+  assertNoPrivateKey(name, notes);
   return seeds.map((s) =>
     s.id === seedId && s.keyExports
       ? {

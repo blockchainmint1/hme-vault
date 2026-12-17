@@ -5,6 +5,7 @@ import { base58check } from "@scure/base";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { encodeCashAddrP2PKH } from "./cashaddr";
 import { NETWORKS } from "../signer/networks";
+import { getAddress } from "viem";
 import { pairingPayload, receivingAddress, RECEIVE_COINS, deriveKeys } from "./seeds";
 
 const WORDS =
@@ -66,8 +67,11 @@ describe("offline Receive", () => {
     it(`EVM, ZCU, Solana and TXC match existing public outputs (${passphrase || "empty"})`, async () => {
       const full = JSON.parse(await pairingPayload(WORDS, passphrase));
       expect((await receivingAddress(WORDS, passphrase, "SOL")).address).toBe(full.sol.address);
-      expect((await receivingAddress(WORDS, passphrase, "EVM")).address).toBe(full.evm.address);
-      expect((await receivingAddress(WORDS, passphrase, "ZCU")).address).toBe(full.evm.address);
+      // Receive shows EIP-55 casing; the pairing payload keeps its own form.
+      const evm = (await receivingAddress(WORDS, passphrase, "EVM")).address;
+      expect(evm.toLowerCase()).toBe(full.evm.address.toLowerCase());
+      expect(evm).toBe(getAddress(full.evm.address));
+      expect((await receivingAddress(WORDS, passphrase, "ZCU")).address).toBe(evm);
       expect((await receivingAddress(WORDS, passphrase, "TXC")).address).toBe(
         (await deriveKeys(WORDS, passphrase)).txcAddress,
       );
@@ -84,7 +88,7 @@ describe("offline Receive", () => {
       "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk",
     );
     expect((await receivingAddress(WORDS, "", "EVM")).address).toBe(
-      "0x9858effd232b4033e47d90003d41ec34ecaeda94",
+      "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
     );
   });
   it("encodes the published CashAddr reference hash", () => {

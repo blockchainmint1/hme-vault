@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { EVM_PICKED_WRONG, PSBT_PICKED_WRONG, wrongNetworkHint } from "./network-hint";
 
-// The HME Wallet USDC request Bobby scanned with TXC picked (2026-11-24).
+// A dummy USDC request in the HME Wallet shape (public BIP39 test-mnemonic address).
 const USDC =
-  '{"format":"hm-evm-tx","v":1,"kind":"erc20-transfer","fp":"27feb4ae","path":"m/44\'/60\'/0\'/0/0","chainId":1,"from":"0x56b26c1a1ac7ffe6ec8267fba58115948dbf9240","to":"0xB051f363258a5108A5EE0a151d3CEdA335A687c2","token":"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","amount":"12000000000","nonce":0,"gas":"75708","type":"eip1559","maxFeePerGas":"462881150","maxPriorityFeePerGas":"8903"}';
+  '{"format":"hm-evm-tx","v":1,"kind":"erc20-transfer","fp":"00000000","path":"m/44\'/60\'/0\'/0/0","chainId":1,"from":"0x9858effd232b4033e47d90003d41ec34ecaeda94","to":"0x000000000000000000000000000000000000dEaD","token":"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","amount":"1000000","nonce":0,"gas":"70000","type":"eip1559","maxFeePerGas":"1000000000","maxPriorityFeePerGas":"1000"}';
 
 describe("wrong network hint", () => {
   it("tells the owner to pick EVM when an EVM payment is scanned on TXC", () => {
