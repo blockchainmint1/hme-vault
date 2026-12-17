@@ -1,5 +1,7 @@
 # Roadmap — HME Seed Vault
 
+- [x] Owner help file (2026-12-17): added a source-checked plain-English feature map, QR/sharing safety, backup contents, troubleshooting and released-versus-next-APK distinctions; linked from README and supplied as a standalone file. Documentation only; no app/APK/publication change.
+
 - [x] Auditor conditions for "Export one private key" (rev 60–61, owner decisions 2026-12-16): hardened defaults for every network (LTC m/44' by owner choice), must-tick soft-path acknowledgement enforced in `peelPrivateKey`, hands-off refusal in the core, key wipe after derivation, key-shaped names/notes refused, EIP-55 on Receive, dummy network-hint fixture, cross-spawn 7.1.2 and vite 8.4.4 (bun audit critical gate passes). Version 1.0.6 announced; download stays 1.0.5. 723 tests, prettier, eslint, typecheck, build pass; preview click-through done.
 - [ ] Item 11 not done: `@supabase/supabase-js` stays because four platform-generated files under `src/integrations/supabase` import it and cannot be removed from here. App code never imports them.
 - [ ] 1.0.6 release gates (external): one-time import of a throwaway-seed TXC (0xc1) and ISK (0xad) WIF into each coin's reference wallet confirming the address; auditor re-check; GitHub APK build; ZIP and run URL to the auditor before the download pointer moves; Pixel check.

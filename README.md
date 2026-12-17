@@ -66,6 +66,10 @@ Full walkthrough: [vault.honest.money/tutorial](https://vault.honest.money/tutor
 
 Vault is under active development and independent security review. Read [`SECURITY-AUDIT.md`](SECURITY-AUDIT.md) for current findings and open items. The web version at vault.honest.money is a **demo only** — real seeds belong on the offline phone.
 
+## Owner's help guide
+
+**[Read the Vault owner's guide](docs/vault-owner-guide.md)** for a feature-by-feature map of where to go, how signing and sharing work, what each QR exposes, and exactly what travels in a backup. It also separates the distributed Android release from changes still awaiting review and a new APK.
+
 ## For developers
 
 Built with React, TanStack Start, Tailwind and Capacitor (Android).
