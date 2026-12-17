@@ -7,7 +7,7 @@
  * The signing-certificate fingerprint stays the same for every release signed with Vault's key.
  */
 export const APK_VERSION = "1.0.6";
-export const APK_SHA256 = "4723d5c1441d212960329a903af62d90418ef4b9581cb7df289f3ade7aa8337f";
+export const APK_SHA256 = "2f371b4444b028865def49430f31019eee2ce7d72785444e941311cc4cd255b5";
 export const SIGNING_CERT_SHA256 =
   "6a7c4e47173911aafc20db541ad23a530b898e87be66e1ab095d529addfd5498";
 

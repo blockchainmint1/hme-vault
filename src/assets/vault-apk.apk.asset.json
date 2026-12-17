@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "asset_id": "64d3d89d-39b8-4a52-83b8-03f336653e62",
+  "asset_id": "527f929b-23ca-4327-bdba-98fccb88eff2",
   "project_id": "954a8d62-2653-447a-8d15-1cbcf445b17d",
-  "url": "/__l5e/assets-v1/64d3d89d-39b8-4a52-83b8-03f336653e62/hme-vault-1.0.5-release.apk",
-  "r2_key": "a/v1/954a8d62-2653-447a-8d15-1cbcf445b17d/64d3d89d-39b8-4a52-83b8-03f336653e62/hme-vault-1.0.5-release.apk",
-  "original_filename": "hme-vault-1.0.5-release.apk",
-  "size": 9018467,
+  "url": "/__l5e/assets-v1/527f929b-23ca-4327-bdba-98fccb88eff2/hme-vault-1.0.6-release.apk",
+  "r2_key": "a/v1/954a8d62-2653-447a-8d15-1cbcf445b17d/527f929b-23ca-4327-bdba-98fccb88eff2/hme-vault-1.0.6-release.apk",
+  "original_filename": "hme-vault-1.0.6-release.apk",
+  "size": 9003408,
   "content_type": "application/vnd.android.package-archive",
-  "created_at": "2026-11-25T03:16:42Z"
+  "created_at": "2026-12-17T03:20:22Z"
 }

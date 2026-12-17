@@ -14,9 +14,9 @@ The installed phone version is shown on its home screen/footer. The website can 
 
 At this guide's date:
 
-- **1.0.5** is the last distributed APK recorded in this project. It includes all 19 trading-pocket key families.
-- **1.0.6** is the current source/announced version. It adds single private-key export and the related backup-history improvements described below. It is not yet the distributed APK.
-- The 1.0.6 release still needs the independent re-check, reference-wallet TXC/ISK key-import checks, APK preparation/verification and phone checks. Do not assume the new key-export section exists on a 1.0.5 phone.
+- **1.0.6** is the approved APK offered by the website. It includes all 19 trading-pocket key families, single private-key export and the related backup-history improvements described below.
+- Bobby confirmed independent reviewer approval of this exact APK and its installed version/offline checklist on the Pixel on 17 December 2026.
+- Reference-wallet TXC/ISK key-import checks have not been reported here; verify an exported key's receiving address in the intended wallet with a disposable seed before using it for real funds. The new key-export section does not exist on a 1.0.5 phone.
 
 ## Where to find things
 

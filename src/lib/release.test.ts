@@ -13,11 +13,11 @@ describe("published APK fingerprint", () => {
     if (!version) throw new Error("APK file name has no version");
     expect(compareVersions(version, APK_VERSION)).toBeLessThanOrEqual(0);
   });
-  it("offers the approved 1.0.5 installer with its verified fingerprint", () => {
-    expect(asset.original_filename).toBe("hme-vault-1.0.5-release.apk");
-    expect(asset.size).toBe(9018467);
+  it("offers the approved 1.0.6 installer with its verified fingerprint", () => {
+    expect(asset.original_filename).toBe("hme-vault-1.0.6-release.apk");
+    expect(asset.size).toBe(9003408);
     expect(asset.content_type).toBe("application/vnd.android.package-archive");
-    expect(APK_SHA256).toBe("4723d5c1441d212960329a903af62d90418ef4b9581cb7df289f3ade7aa8337f");
+    expect(APK_SHA256).toBe("2f371b4444b028865def49430f31019eee2ce7d72785444e941311cc4cd255b5");
   });
 });
 
