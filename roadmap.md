@@ -1,6 +1,7 @@
 # Roadmap — HME Seed Vault
 
-- [x] APK 1.0.6 distribution clearance (2026-12-17): Bobby confirmed independent approval of the exact APK and installed Pixel version/offline checklist. Shared footer/tutorial download pointer and SHA-256 updated to the verified 9,003,408-byte APK. Public publication and live-byte verification are being completed in this task.
+- [x] APK 1.0.6 distribution clearance (2026-12-17): Bobby confirmed independent approval of the exact APK and installed Pixel version/offline checklist. Shared footer/tutorial download pointer and SHA-256 updated to the verified 9,003,408-byte APK at 8e24724. All 723 tests, formatting, build and preview footer-download byte verification pass; publication requested.
+- [ ] Confirm the scheduled 1.0.6 website deployment: two public browser checks still showed the previous 1.0.5 pointer. Waits on the publishing service finishing deployment; preview download is verified. No additional APK build or owner approval is required.
 
 - [x] Unpack APK 1.0.6 (2026-12-17): GitHub run 49940377076/artifact 17063638742, source 78702b7e2fcfda05b488ec399840007a70d68375; archive digest/SHA256SUMS and established v2 signature match; versionCode 26101944, minSdk 28, zero network permissions, backup exclusions, vault.local and new key-export markers verified. APK and independent-review report supplied in Files. Public download stays 1.0.5 pending exact-binary reviewer clearance and phone checks.
 
