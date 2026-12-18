@@ -1,5 +1,7 @@
 # Roadmap — HME Seed Vault
 
+- [ ] TSD gather batch (plan only, 2026-12-18): one approval signs up to 20 "Gather TSD to address #0" payments (`hm-tsd-gather-batch`), destination pinned to the seed's own #0; answers HME Wallet's 2026-12-15 request. Plan: docs/vault-tsd-gather-batch-plan.md. NectarPay's per-sale addresses are by design and stay. Waits on the reviewer agreeing the plan and its three open questions; nothing built, target 1.0.7.
+
 - [x] APK 1.0.6 distribution clearance (2026-12-17): Bobby confirmed independent approval of the exact APK and installed Pixel version/offline checklist. Shared footer/tutorial download pointer and SHA-256 updated to the verified 9,003,408-byte APK at 8e24724. All 723 tests, formatting, build and preview footer-download byte verification pass; publication requested.
 - [ ] Confirm the scheduled 1.0.6 website deployment: two public browser checks still showed the previous 1.0.5 pointer. Waits on the publishing service finishing deployment; preview download is verified. No additional APK build or owner approval is required.
 
