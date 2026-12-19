@@ -119,11 +119,17 @@ Two points only the live test can settle, before HME Wallet turns the feature on
 4. Supported-transactions screen, owner's guide, format notes and the signer rules file.
 5. Version 1.0.7, auditor write-up with the commit ID.
 
+## Reviewer clearance (rev 65, 2026-12-19)
+
+The reviewer cleared the pairing capability change at `4cb96b36e450b362bbd6e346f21cb6a672edb1ae`. His note reports 774 tests, TypeScript, whole-repository ESLint, Prettier and build passing at that revision. He checked HME Wallet’s parser: unknown capabilities are dropped, so existing wallets safely ignore `tsd-gather` until it is recognised. Keys, paths and derivation are unchanged; the pairing remains public-only. A 1.0.7 phone must pair again.
+
+This is source clearance, not APK clearance. The fee request is filed; no measured figures have been supplied here and both fixed limits remain unset.
+
 ## Release order
 
-1. Reviewer agrees this plan (and settles the open questions).
-2. Vault builds 1.0.7; HME Wallet builds its side behind a switch.
-3. Reviewer checks both; APK built from the cleared commit, verified and tested on the Pixel.
-4. Real test with 2 addresses, then a group of 10, then HME Wallet turns the switch on.
+1. HME Wallet supplies measured TXC gather fees for the per-item and whole-group ceilings.
+2. Vault sets both `TSD_GATHER_FEE_LIMITS` values with tenfold headroom; the reviewer checks them against the supplied figures before any APK build.
+3. Run the gated APK build from the cleared source; send the release ZIP and GitHub run URL to the reviewer first. Verify the exact APK and obtain his written clearance, then test its version and offline checklist on the Pixel before replacing the public download.
+4. HME Wallet builds its side behind a switch, recognises `tsd-gather` and handles `hm-tsd-signed-batch`. Run the real test with 2 addresses, then a group of 10, before turning the switch on.
 
 No change is needed in NectarPay.
