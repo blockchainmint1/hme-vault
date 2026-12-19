@@ -241,6 +241,6 @@ Reply: `{"format":"hm-tsd-signed-batch","v":1,"requestHash":"<SHA-256 of the exa
 
 Differences from the wallet's request: 20 items and 32,768 characters (not 10 and 64 KB); no optional third "change" output (the wallet's builder never makes one); `requestHash` added; `tx` is base64 instead of `hex`.
 
-Not advertised in pairing: the pairing `caps` list is unchanged, so the wallet's own switch decides when to offer a group. A 1.0.6 Vault answers a gather group with "That QR isn't an unsigned payment (PSBT)".
+Advertised in pairing (reviewer recommendation, rev 64): the pairing `caps` list now ends with `"tsd-gather"`, so the wallet can offer a group only to a Vault that advertises it; the wallet must add that name to the capabilities it recognises and re-scan pairing after the phone is updated. A 1.0.6 Vault does not advertise it and answers a gather group with "That QR isn't an unsigned payment (PSBT)".
 
 Still open before anyone relies on it: independent review, a 1.0.7 APK and phone test, the two fee limits, and the live two-address test that settles whether TEXITcoin takes the token sender from the first input and what the network's minimum output is.

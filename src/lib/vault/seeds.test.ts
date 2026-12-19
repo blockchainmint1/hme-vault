@@ -177,6 +177,11 @@ describe("vault rules", () => {
     expect(account.depth).toBe(3);
     expect(account.privateKey).toBeNull();
   });
+  it("advertises exactly the request kinds this build signs, including TSD gather", async () => {
+    const pairing = JSON.parse(await pairingPayload(SEED));
+    expect(pairing.caps).toEqual(["native-disperse", "sweep-batch", "tsd-gather"]);
+  });
+
   it("preserves all existing pairing fields when adding the EVM xpub", async () => {
     const pairing = JSON.parse(await pairingPayload(SEED));
     const root = HDKey.fromMasterSeed(await mnemonicToSeed(SEED));

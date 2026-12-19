@@ -16,7 +16,7 @@ At this guide's date:
 
 - **1.0.6** is the APK offered by the website. It includes all 19 trading-pocket key families, single private-key export and the related backup-history improvements described below.
 - It was put on the website on 17 December 2026 after Bobby confirmed the installed version and offline checklist on the Pixel. The independent reviewer had not yet seen this APK at that point; he verified it the next day (matching checksum, signing certificate and a byte-for-byte rebuild) and found it good. The TXC and ISK wallet-import check is still outstanding.
-- **1.0.7** exists in source only. It adds the one-approval TSD gather group described under Special payment types. It has not been reviewed, built or tested on a phone, the matching HME Wallet side is not switched on, and its two fixed fee limits are still empty pending measured TXC fees. A 1.0.6 phone refuses a gather group.
+- **1.0.7** exists in source only. It adds the one-approval TSD gather group described under Special payment types. The reviewer cleared its code on 2026-12-19 on condition that the two fee limits are filled first; a small later addition (pairing now tells the wallet this Vault can gather TSD) still needs his look. It has not been built or tested on a phone, the matching HME Wallet side is not switched on, and its two fixed fee limits are still empty pending measured TXC fees. A 1.0.6 phone refuses a gather group.
 - Reference-wallet TXC/ISK key-import checks have not been reported here; verify an exported key's receiving address in the intended wallet with a disposable seed before using it for real funds. The new key-export section does not exist on a 1.0.5 phone.
 
 ## Where to find things

@@ -393,7 +393,7 @@ export async function pairingPayload(words: string, passphrase = ""): Promise<st
   return JSON.stringify({
     hmvault: 1,
     fp,
-    caps: ["native-disperse", "sweep-batch"],
+    caps: ["native-disperse", "sweep-batch", "tsd-gather"],
     txc: acct(696969),
     isk: acct(969696),
     btc: acct(0),
