@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { isNative } from "@/lib/native/platform";
 import vaultApk from "@/assets/vault-apk.apk.asset.json";
-import { APK_SHA256, APK_VERSION, SIGNING_CERT_SHA256 } from "@/lib/release";
+import { APK_SHA256, SIGNING_CERT_SHA256 } from "@/lib/release";
 
 /** Web-only footer. The offline phone app has no external links at all. */
 export function SiteFooter() {
@@ -53,7 +53,7 @@ export function SiteFooter() {
         <details className="text-xs">
           <summary className="cursor-pointer">Verify the APK before installing</summary>
           <div className="mt-2 space-y-1 break-all font-mono">
-            <p>Version v{APK_VERSION}</p>
+            <p>Download: {vaultApk.original_filename}</p>
             <p>File SHA-256: {APK_SHA256}</p>
             <p>Signing certificate SHA-256: {SIGNING_CERT_SHA256}</p>
           </div>
