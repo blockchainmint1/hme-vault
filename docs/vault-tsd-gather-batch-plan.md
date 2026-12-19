@@ -1,6 +1,6 @@
 # Plan: sign a group of "Gather TSD to address #0" payments in one approval
 
-Status: **plan only, nothing built.** Written 2026-12-18 for the owner, the independent reviewer and the HME Wallet team. Vault source at the time of writing is 1.0.6.
+Status: **built in source as Vault 1.0.7 on 2026-12-19, not reviewed or released.** The two fixed fee limits are still unset. Implementation notes: `docs/offline-signing-handoff.md`. Plan written 2026-12-18 for the owner, the independent reviewer and the HME Wallet team. Vault source at the time of writing is 1.0.6.
 
 It answers HME Wallet's request `docs/Vault-TSD-Gather-Batch-Request-2026-12-15.md` (HME Wallet commit `f924db9e`).
 

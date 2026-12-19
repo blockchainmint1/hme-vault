@@ -101,6 +101,12 @@ function SupportedPage() {
         mode. You also choose the network yourself, so a TXC payment can never be signed as BTC.
       </p>
 
+      <p className="mt-3 leading-relaxed text-muted-foreground">
+        On TXC, Vault can also approve a group of up to 20 “Gather TSD to address #0” payments at
+        once. Every payment in the group is checked like a single payment and can only pay this
+        seed’s own first TXC address; anything else refuses the whole group.
+      </p>
+
       <h2 className="mt-8 text-xl font-semibold tracking-tight">Ethereum and other EVM networks</h2>
       <p className="mt-4 leading-relaxed text-muted-foreground">
         Two kinds of payment: a plain coin transfer, and an ERC-20 token transfer. Both must name

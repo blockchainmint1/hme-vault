@@ -22,6 +22,21 @@ function looksLikeEvmRequest(t: string): boolean {
   }
 }
 
+export const GATHER_PICKED_WRONG =
+  "This is a group of TXC payments (gather TSD). Choose TXC in the network list above, then scan again.";
+
+function looksLikeGather(t: string): boolean {
+  if (!t.startsWith("{")) return false;
+  try {
+    const o: unknown = JSON.parse(t);
+    return (
+      !!o && typeof o === "object" && (o as { format?: unknown }).format === "hm-tsd-gather-batch"
+    );
+  } catch {
+    return false;
+  }
+}
+
 function looksLikePsbt(t: string): boolean {
   // PSBT magic "psbt\xff" as base64 or hex.
   return t.startsWith("cHNidP8") || /^70736274ff/i.test(t);
@@ -30,6 +45,7 @@ function looksLikePsbt(t: string): boolean {
 export function wrongNetworkHint(text: string, network: CoinId | "EVM"): string | null {
   const t = text.trim();
   if (network !== "EVM" && looksLikeEvmRequest(t)) return EVM_PICKED_WRONG;
+  if (network !== "TXC" && looksLikeGather(t)) return GATHER_PICKED_WRONG;
   if (network === "EVM" && looksLikePsbt(t)) return PSBT_PICKED_WRONG;
   return null;
 }

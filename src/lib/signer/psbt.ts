@@ -216,6 +216,8 @@ export async function reviewPsbt(
   psbt: Psbt,
   seeds: SignerSeed[],
   selected: CoinId = "TXC",
+  // Only lives during this review (or one gather group's review), never a global secret cache.
+  roots: Map<string, HDKey> = new Map(),
 ): Promise<{ review: Review; keys: HDKey[] }> {
   approvals.delete(psbt);
   const snapshot = psbt.toBase64();
@@ -223,7 +225,6 @@ export async function reviewPsbt(
   if (psbt.inputCount > 200 || psbt.txOutputs.length > 200 || !psbt.txOutputs.length)
     throw new Error("Unsupported payment size.");
   validateDataOutputs(psbt, selected);
-  const roots = new Map<string, HDKey>(); // Only lives during this review, never a global secret cache.
   const warnings: string[] = [];
   const keys: HDKey[] = [];
   const purposes: number[] = [];

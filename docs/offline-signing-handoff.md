@@ -221,3 +221,26 @@ Vault rules: chains 1, 56, 8453, 90031273; 1–25 items; paths `m/44'/60'/0'/0/i
 Reply: `{"format":"hm-evm-signed-batch","v":1,"intentHash":keccak256(exact UTF-8 request bytes),"signed":[base64 raw tx, …]}` in item order, shown as rotating 240-character QR parts (owner choice; not the auditor's 600). The wallet must still verify every transaction field and reject duplicates; the hash is only a convenience binding.
 
 Wallet-side items from the audit (not Vault work): pause idle lock while a request is pending, refuse native items to contract destinations, reserve/release nonce ranges, align path range to 999, native amount = `balance − Σ token-item fee ceilings − 21000 × maxFee`, broadcast immediately after scan-back.
+
+## TSD gather group (`hm-tsd-gather-batch`) — added December 19, 2026 (Vault 1.0.7 source, unreleased)
+
+Answers HME Wallet's request of 2026-12-15 (commit `f924db9e`); plan and reviewer answers in `docs/vault-tsd-gather-batch-plan.md`. Code: `src/lib/signer/tsd-gather.ts`.
+
+Request, inside the usual QR framing, scanned with **TXC** selected: `{"format":"hm-tsd-gather-batch","v":1,"coin":"TXC","fp":"<8 hex>","items":["<PSBT base64>", …]}`. Exactly these five fields; 1–20 items; at most 32,768 characters in total; each item must be base64 (it starts with `cHNidP8`), and no item may repeat.
+
+Vault rules. Each item first passes the ordinary `parsePsbt`/`reviewPsbt` unchanged, against the one seed named by `fp` only. Then, or the whole group is refused:
+
+- every input carries exactly one key derivation, for `fp`, on `m/44'/696969'/0'/0/i` with `i` 0–999, and its previous output must equal the script Vault derives itself for that index;
+- input 0 has `i` ≥ 1 (the holder); the holder's inputs come first and are all one address; any later inputs are address 0 only; at most 10 inputs;
+- exactly two outputs: a zero-value canonical Omni Simple Send of property 39 with an amount above zero, then Vault's own derivation of `m/44'/696969'/0'/0/0` with a value above zero;
+- no outpoint twice and no holder twice across the group.
+
+Fixed fee limits: the code has one per item and one for the group (`TSD_GATHER_FEE_LIMITS`), but both are **unset** until HME Wallet supplies measured TXC gather fees (the reviewer wants ten times the measured figure). Until then only the 5,000 base units/vB ceiling applies to each item. Set them in a reviewed release before the feature is switched on.
+
+Reply: `{"format":"hm-tsd-signed-batch","v":1,"requestHash":"<SHA-256 of the exact UTF-8 request text, lowercase hex>","items":[{"txid":"<64 hex>","tx":"<signed transaction, base64>"}, …]}` in request order, shown as rotating 240-character parts. All items are signed or none is returned. The wallet must still recompute each transaction ID, compare every signed item with its own unsigned copy and verify the signatures before sending anything.
+
+Differences from the wallet's request: 20 items and 32,768 characters (not 10 and 64 KB); no optional third "change" output (the wallet's builder never makes one); `requestHash` added; `tx` is base64 instead of `hex`.
+
+Not advertised in pairing: the pairing `caps` list is unchanged, so the wallet's own switch decides when to offer a group. A 1.0.6 Vault answers a gather group with "That QR isn't an unsigned payment (PSBT)".
+
+Still open before anyone relies on it: independent review, a 1.0.7 APK and phone test, the two fee limits, and the live two-address test that settles whether TEXITcoin takes the token sender from the first input and what the network's minimum output is.

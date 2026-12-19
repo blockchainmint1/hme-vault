@@ -21,6 +21,8 @@ import { EMPTY_GATE, gateFor, updateGate, type ReviewGate } from "@/components/v
 import { EvmPaymentReview } from "@/components/vault/EvmPaymentReview";
 import { SweepPaymentReview } from "@/components/vault/SweepPaymentReview";
 import { reviewSweep, signSweep, type SweepReview } from "@/lib/signer/sweep";
+import { GatherPaymentReview } from "@/components/vault/GatherPaymentReview";
+import { reviewGather, signGather, type GatherReview } from "@/lib/signer/tsd-gather";
 import { ThorSwapPaymentReview } from "@/components/vault/ThorSwapPaymentReview";
 import {
   Select,
@@ -71,7 +73,8 @@ function SignPage() {
   const [thor, setThor] = useState<ThorSwapReview | null>(null);
   const [sweep, setSweep] = useState<SweepReview | null>(null);
   const [gateState, setGateState] = useState<ReviewGate>(EMPTY_GATE);
-  const gateReview = evm ?? sweep;
+  const [gather, setGather] = useState<GatherReview | null>(null);
+  const gateReview = evm ?? sweep ?? gather;
   const { seen: listSeen, ok: listOk, extOk } = gateFor(gateState, gateReview);
   const setListSeen = (seen: boolean) => setGateState((g) => updateGate(g, gateReview, { seen }));
   const setListOk = (ok: boolean) => setGateState((g) => updateGate(g, gateReview, { ok }));
@@ -133,6 +136,23 @@ function SignPage() {
     }
   }
 
+  async function signGatherNow() {
+    if (!gather || !listOk || network !== "TXC") return;
+    setPw("");
+    setBusy(true);
+    setErr("");
+    const run = generation.current;
+    try {
+      const reply = await signGather(gather, seeds, network);
+      if (run === generation.current && active.current)
+        setSigned({ hex: reply, txid: `${gather.rows.length} signed payments` });
+    } catch (x) {
+      if (run === generation.current && active.current) setErr((x as Error).message);
+    } finally {
+      if (run === generation.current) setBusy(false);
+    }
+  }
+
   async function signThorNow() {
     if (!thor) return;
     setPw("");
@@ -182,6 +202,7 @@ function SignPage() {
       setEvm(null);
       setThor(null);
       setSweep(null);
+      setGather(null);
       setSigned(null);
       setPw("");
       setScan(false);
@@ -198,6 +219,7 @@ function SignPage() {
     setEvm(null);
     setThor(null);
     setSweep(null);
+    setGather(null);
     setSigned(null);
     const run = ++generation.current;
     try {
@@ -214,6 +236,9 @@ function SignPage() {
           const review = await reviewEvm(text, seeds);
           if (run === generation.current && active.current) setEvm(review);
         }
+      } else if (text.includes('"hm-tsd-gather-batch"')) {
+        const review = await reviewGather(text, seeds, network);
+        if (run === generation.current && active.current) setGather(review);
       } else {
         const psbt = parsePsbt(text, network);
         const { review, keys } = await reviewPsbt(psbt, seeds, network);
@@ -251,12 +276,13 @@ function SignPage() {
     setEvm(null);
     setThor(null);
     setSweep(null);
+    setGather(null);
     setSigned(null);
     setPw("");
     setErr("");
   }
 
-  if (signed && (state || evm || thor || sweep)) {
+  if (signed && (state || evm || thor || sweep || gather)) {
     return (
       <Unlocked title="Signed" back>
         <Card>
@@ -266,7 +292,7 @@ function SignPage() {
             </p>
             <AnimatedQr value={signed.hex} frameSize={SIGNING_PART_SIZE} />
             <p className="break-all font-mono text-xs text-muted-foreground">
-              {sweep ? signed.txid : `Transaction ID: ${signed.txid}`}
+              {sweep || gather ? signed.txid : `Transaction ID: ${signed.txid}`}
             </p>
             <Button variant="secondary" onClick={reset}>
               Done
@@ -337,6 +363,64 @@ function SignPage() {
                 <Button className="flex-1" type="submit" disabled={!pw || busy}>
                   <PenLine className="mr-1.5 h-4 w-4" />
                   {busy ? "Signing…" : `Sign all ${sweep.rows.length}`}
+                </Button>
+              </div>
+            </form>
+          )}
+          {err && <p className="text-sm text-destructive">{err}</p>}
+        </div>
+      </Unlocked>
+    );
+
+  if (gather)
+    return (
+      <Unlocked title="Check this group" back>
+        <div className="space-y-3">
+          <GatherPaymentReview review={gather} onListEnd={() => setListSeen(true)} />
+          <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4"
+              disabled={!listSeen}
+              checked={listOk}
+              onChange={(e) => setListOk(e.target.checked)}
+            />
+            <span>
+              {listSeen
+                ? `I checked all ${gather.rows.length} payments to my address #0.`
+                : "Scroll to the end of the payment list first."}
+            </span>
+          </label>
+          {listOk && (
+            <form
+              className="space-y-2"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!checkPassword(pw)) {
+                  setErr("Wrong password.");
+                  setPw("");
+                  return;
+                }
+                await signGatherNow();
+              }}
+            >
+              {fpButton(signGatherNow)}
+              <Label htmlFor="gpw">
+                {bioOn ? "Or type your Vault password" : "Vault password to sign"}
+              </Label>
+              <CredentialInput
+                id="gpw"
+                type="password"
+                value={pw}
+                onChange={(e) => setPw(e.target.value)}
+              />
+              <div className="flex gap-2">
+                <Button type="button" variant="ghost" onClick={reset}>
+                  Cancel
+                </Button>
+                <Button className="flex-1" type="submit" disabled={!pw || busy}>
+                  <PenLine className="mr-1.5 h-4 w-4" />
+                  {busy ? "Signing…" : `Sign all ${gather.rows.length}`}
                 </Button>
               </div>
             </form>
