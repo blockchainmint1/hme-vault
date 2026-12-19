@@ -92,6 +92,19 @@ Same order as the request, shown as rotating 240-character parts like every othe
 
 The only money an incorrect or hostile request could cost is fees. Under these rules the theoretical maximum is about 1.5 TXC for a full group (20 items, 10 inputs each, just under the ceiling), and each item is refused at the ceiling as today.
 
+## Reviewer's answers (rev 63, 2026-12-18)
+
+The reviewer agreed the plan. These answers replace the suggestions in the questions below.
+
+1. Fixed fee ceiling: yes, per item **and** for the whole group. Both are to be set from measured TXC fees with tenfold headroom, not the guessed 0.001 TXC. The figures are not chosen yet.
+2. Inputs per item: five is enough, ten is acceptable. The bound stays at ten unless HME Wallet confirms no holder needs more than five.
+3. No shared previous-transaction table in version 1; every item stays an ordinary payment.
+
+Two points only the live test can settle, before HME Wallet turns the feature on:
+
+- Whether TEXITcoin takes the token sender from the first input. If the rule were value-based and the address 0 fee coin is larger than the holder coin, address 0 would send TSD to itself: no loss, but nothing gathered and the fee spent. The two-address test answers this in one transaction.
+- Whether the 10,000-unit minimum is the network dust threshold; check before removing the fee-coin step.
+
 ## Open questions for the reviewer
 
 1. Should a gather item also have a fixed fee ceiling in TXC (suggested: 0.001 TXC per item), on top of the rate ceiling?
