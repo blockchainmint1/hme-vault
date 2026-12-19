@@ -1,6 +1,6 @@
 # Plan: sign a group of "Gather TSD to address #0" payments in one approval
 
-Status: **built in source as Vault 1.0.7 on 2026-12-19, not reviewed or released.** The two fixed fee limits were set on 2026-12-19 to the reviewer's figures: 0.02 TXC per payment and 0.4 TXC per group. Implementation notes: `docs/offline-signing-handoff.md`. Plan written 2026-12-18 for the owner, the independent reviewer and the HME Wallet team. Vault source at the time of writing is 1.0.6.
+Status: **built as Vault 1.0.7 and fully cleared by the reviewer against the exact APK on 2026-12-19; not yet distributed.** The two fixed fee limits are 0.02 TXC per payment and 0.4 TXC per group. Bobby’s installed Pixel/offline-checklist confirmation remains the distribution gate. Implementation notes: `docs/offline-signing-handoff.md`. Plan written 2026-12-18 for the owner, the independent reviewer and the HME Wallet team. Vault source at the time of writing was 1.0.6.
 
 It answers HME Wallet's request `docs/Vault-TSD-Gather-Batch-Request-2026-12-15.md` (HME Wallet commit `f924db9e`).
 
@@ -123,19 +123,25 @@ Two points only the live test can settle, before HME Wallet turns the feature on
 
 The reviewer cleared the pairing capability change at `4cb96b36e450b362bbd6e346f21cb6a672edb1ae`. His note reports 774 tests, TypeScript, whole-repository ESLint, Prettier and build passing at that revision. He checked HME Wallet’s parser: unknown capabilities are dropped, so existing wallets safely ignore `tsd-gather` until it is recognised. Keys, paths and derivation are unchanged; the pairing remains public-only. A 1.0.7 phone must pair again.
 
-This is source clearance, not APK clearance. The fee request is filed; no measured figures have been supplied here and both fixed limits remain unset.
+At rev 65 this was source clearance, not APK clearance; the fixed fee limits were still unset. The measured figures, exact-APK build and full binary clearance below supersede that release state.
 
 ## Reviewer's fee figures (written note, 2026-12-19, Vault at `e7b0b949`)
 
 The reviewer measured eight real gathers to address #0 on the public explorer: 369 to 371 bytes, 373 base units each. He set `perItem` to 2,000,000 base units (0.02 TXC), equal to the rate ceiling on a gather-sized payment, and `group` to 40,000,000 base units (0.4 TXC). These replace the earlier "tenfold headroom" wording and match HME Wallet's figures. Vault now enforces both; steps 1 and 2 below are done.
 
-Still to show him, neither a code change: a measured 20-payment scan with its frame count from a Wallet-made request, and how the #0-to-#0 fee-split payment (up to 46 own outputs) reads on the ordinary review screen on a phone.
+Still to show him, neither a code change: a measured 20-payment scan with its frame count from a Wallet-made request, and how the #0-to-#0 fee-split payment (up to 46 own outputs) reads on the ordinary review screen on a phone. His full exact-build clearance explicitly makes both non-blocking for Vault distribution.
+
+## Full exact-build clearance (2026-12-19)
+
+The reviewer directly inspected the APK from source `30293ff2431510678773c97429562fc41a99618a`, run `50513657406` / artifact `17320515307`. He verified SHA-256 `0f3b6b805b59078372e4b4345bec1cb86e0ef83648660f935aff141344623afe`, 9,005,656 bytes, the established signing certificate, package `money.honest.seedvault`, version 1.0.7 / versionCode 26101945, minSdk 28 / targetSdk 36, no network permission, and the bundled gather signer, reply, fee limits and `tsd-gather` capability. This replaces his earlier clearance that had accepted recorded artifact verification without downloading the binary.
+
+Distribution still requires Bobby’s installed Pixel version/hash/certificate and offline-checklist confirmation. The APK pointer and displayed digest move together in the change that publishes the download. Wallet activation remains separate: the joint two-holder test precedes its capability rename, publication and member enablement.
 
 ## Release order
 
-1. HME Wallet supplies measured TXC gather fees for the per-item and whole-group ceilings.
-2. Vault sets both `TSD_GATHER_FEE_LIMITS` values with tenfold headroom; the reviewer checks them against the supplied figures before any APK build.
-3. Run the gated APK build from the cleared source; send the release ZIP and GitHub run URL to the reviewer first. Verify the exact APK and obtain his written clearance, then test its version and offline checklist on the Pixel before replacing the public download.
-4. HME Wallet builds its side behind a switch, recognises `tsd-gather` and handles `hm-tsd-signed-batch`. Run the real test with 2 addresses, then a group of 10, before turning the switch on.
+1. DONE: HME Wallet supplied gather-fee figures; Vault set both fixed limits and the reviewer checked them.
+2. DONE: the gated build from `30293ff` produced run `50513657406`; the exact ZIP/run went to the reviewer first, and he directly verified and cleared the APK.
+3. OPEN: Bobby installs this exact APK and confirms its version, fingerprints and offline checklist. Only then replace the public APK pointer and displayed digest together and publish.
+4. OPEN: joint two-holder test first; then HME Wallet renames its capability to `tsd-gather`, publishes/enables it and proceeds to the full gather. The realistic-group scan/frame count and fee-split phone review remain non-blocking follow-ups.
 
 No change is needed in NectarPay.

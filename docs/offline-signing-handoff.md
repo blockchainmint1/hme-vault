@@ -222,7 +222,7 @@ Reply: `{"format":"hm-evm-signed-batch","v":1,"intentHash":keccak256(exact UTF-8
 
 Wallet-side items from the audit (not Vault work): pause idle lock while a request is pending, refuse native items to contract destinations, reserve/release nonce ranges, align path range to 999, native amount = `balance − Σ token-item fee ceilings − 21000 × maxFee`, broadcast immediately after scan-back.
 
-## TSD gather group (`hm-tsd-gather-batch`) — added December 19, 2026 (Vault 1.0.7 source, unreleased)
+## TSD gather group (`hm-tsd-gather-batch`) — added December 19, 2026 (Vault 1.0.7, exact APK cleared, not yet distributed)
 
 Answers HME Wallet's request of 2026-12-15 (commit `f924db9e`); plan and reviewer answers in `docs/vault-tsd-gather-batch-plan.md`. Code: `src/lib/signer/tsd-gather.ts`.
 
@@ -243,4 +243,4 @@ Differences from the wallet's request: 20 items and 32,768 characters (not 10 an
 
 Advertised in pairing (reviewer recommendation, rev 64): the pairing `caps` list now ends with `"tsd-gather"`, so the wallet can offer a group only to a Vault that advertises it; the wallet must add that name to the capabilities it recognises and re-scan pairing after the phone is updated. A 1.0.6 Vault does not advertise it and answers a gather group with "That QR isn't an unsigned payment (PSBT)".
 
-Still open before anyone relies on it: independent review, a 1.0.7 APK and phone test, the two fee limits, and the live two-address test that settles whether TEXITcoin takes the token sender from the first input and what the network's minimum output is.
+Release state on 2026-12-19: the reviewer directly verified the exact 1.0.7 APK from source `30293ff` / run `50513657406`—checksum, established signing certificate, package and versions, permissions and bundled gather code—and cleared it for distribution on two conditions. Bobby must still confirm the installed Pixel version, APK/certificate fingerprints and offline checklist before the public download pointer and displayed digest move together. Nothing turns on in Wallet yet: the joint two-holder test precedes Wallet's `tsd-gather` capability rename, publication and member enablement. The realistic-group scan/frame count and ordinary #0-to-#0 fee-split phone review remain open but explicitly do not block Vault distribution.
