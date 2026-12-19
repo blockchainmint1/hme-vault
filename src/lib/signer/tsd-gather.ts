@@ -34,15 +34,19 @@ const ENVELOPE_KEYS = ["format", "v", "coin", "fp", "items"];
 
 /**
  * Fixed fee ceilings in TXC base units, on top of the per-vbyte ceiling every item already passes.
- * The reviewer (rev 63) requires both, set at ten times measured TXC gather fees. Those figures
- * have not been supplied yet, so this stays null: no fixed ceiling is enforced and the review says
- * so. Fill it in a reviewed release; the test beside this file pins the value.
+ * Set by the independent reviewer on 2026-12-19 from eight real gathers on the public explorer
+ * (369–371 bytes, 373 base units each): 0.02 TXC per payment, which equals the rate ceiling on a
+ * gather-sized payment, and 0.4 TXC per group (twenty payments). HME Wallet carries the same
+ * figures. Change them only in a reviewed release; the test beside this file pins the values.
  */
 export interface GatherFeeLimits {
   perItem: bigint;
   group: bigint;
 }
-export const TSD_GATHER_FEE_LIMITS: GatherFeeLimits | null = null;
+export const TSD_GATHER_FEE_LIMITS: GatherFeeLimits = {
+  perItem: 2_000_000n,
+  group: 40_000_000n,
+};
 
 export interface GatherRow {
   /** The holder's receive-address number (1–999). */
@@ -98,9 +102,8 @@ export function parseGather(text: string): { fp: string; items: string[] } {
   return { fp: (o.fp as string).toLowerCase(), items: items as string[] };
 }
 
-/** Null when the fees pass; otherwise the reason. Pure, so the rule is testable before figures exist. */
-export function gatherFeeProblem(fees: bigint[], limits: GatherFeeLimits | null): string | null {
-  if (!limits) return null;
+/** Null when the fees pass; otherwise the reason. */
+export function gatherFeeProblem(fees: bigint[], limits: GatherFeeLimits): string | null {
   const over = fees.findIndex((f) => f > limits.perItem);
   if (over >= 0)
     return `item ${over + 1} pays a ${formatCoins(fees[over])} TXC fee, above Vault's limit of ${formatCoins(limits.perItem)} TXC per payment.`;

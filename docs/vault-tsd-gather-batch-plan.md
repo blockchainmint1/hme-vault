@@ -1,6 +1,6 @@
 # Plan: sign a group of "Gather TSD to address #0" payments in one approval
 
-Status: **built in source as Vault 1.0.7 on 2026-12-19, not reviewed or released.** The two fixed fee limits are still unset. Implementation notes: `docs/offline-signing-handoff.md`. Plan written 2026-12-18 for the owner, the independent reviewer and the HME Wallet team. Vault source at the time of writing is 1.0.6.
+Status: **built in source as Vault 1.0.7 on 2026-12-19, not reviewed or released.** The two fixed fee limits were set on 2026-12-19 to the reviewer's figures: 0.02 TXC per payment and 0.4 TXC per group. Implementation notes: `docs/offline-signing-handoff.md`. Plan written 2026-12-18 for the owner, the independent reviewer and the HME Wallet team. Vault source at the time of writing is 1.0.6.
 
 It answers HME Wallet's request `docs/Vault-TSD-Gather-Batch-Request-2026-12-15.md` (HME Wallet commit `f924db9e`).
 
@@ -124,6 +124,12 @@ Two points only the live test can settle, before HME Wallet turns the feature on
 The reviewer cleared the pairing capability change at `4cb96b36e450b362bbd6e346f21cb6a672edb1ae`. His note reports 774 tests, TypeScript, whole-repository ESLint, Prettier and build passing at that revision. He checked HME Wallet’s parser: unknown capabilities are dropped, so existing wallets safely ignore `tsd-gather` until it is recognised. Keys, paths and derivation are unchanged; the pairing remains public-only. A 1.0.7 phone must pair again.
 
 This is source clearance, not APK clearance. The fee request is filed; no measured figures have been supplied here and both fixed limits remain unset.
+
+## Reviewer's fee figures (written note, 2026-12-19, Vault at `e7b0b949`)
+
+The reviewer measured eight real gathers to address #0 on the public explorer: 369 to 371 bytes, 373 base units each. He set `perItem` to 2,000,000 base units (0.02 TXC), equal to the rate ceiling on a gather-sized payment, and `group` to 40,000,000 base units (0.4 TXC). These replace the earlier "tenfold headroom" wording and match HME Wallet's figures. Vault now enforces both; steps 1 and 2 below are done.
+
+Still to show him, neither a code change: a measured 20-payment scan with its frame count from a Wallet-made request, and how the #0-to-#0 fee-split payment (up to 46 own outputs) reads on the ordinary review screen on a phone.
 
 ## Release order
 

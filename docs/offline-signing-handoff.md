@@ -235,7 +235,7 @@ Vault rules. Each item first passes the ordinary `parsePsbt`/`reviewPsbt` unchan
 - exactly two outputs: a zero-value canonical Omni Simple Send of property 39 with an amount above zero, then Vault's own derivation of `m/44'/696969'/0'/0/0` with a value above zero;
 - no outpoint twice and no holder twice across the group.
 
-Fixed fee limits: the code has one per item and one for the group (`TSD_GATHER_FEE_LIMITS`), but both are **unset** until HME Wallet supplies measured TXC gather fees (the reviewer wants ten times the measured figure). Until then only the 5,000 base units/vB ceiling applies to each item. Set them in a reviewed release before the feature is switched on.
+Fixed fee limits (`TSD_GATHER_FEE_LIMITS`), on top of the 5,000 base units/vB ceiling on each item: **2,000,000 base units (0.02 TXC) per payment** and **40,000,000 base units (0.4 TXC) per group**. A fee above either refuses the whole group. The independent reviewer set them on 2026-12-19 from eight real gathers on the public explorer (369–371 bytes, 373 base units each); HME Wallet carries the same figures. A test pins the values and the exact boundary.
 
 Reply: `{"format":"hm-tsd-signed-batch","v":1,"requestHash":"<SHA-256 of the exact UTF-8 request text, lowercase hex>","items":[{"txid":"<64 hex>","tx":"<signed transaction, base64>"}, …]}` in request order, shown as rotating 240-character parts. All items are signed or none is returned. The wallet must still recompute each transaction ID, compare every signed item with its own unsigned copy and verify the signatures before sending anything.
 

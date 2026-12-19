@@ -321,9 +321,24 @@ describe("TSD gather rules", () => {
 
 describe("TSD gather fee limits", () => {
   const limits = { perItem: 10_000n, group: 25_000n };
-  it("has no fixed ceilings until measured TXC fees are supplied (change with a reviewed release)", () => {
-    expect(TSD_GATHER_FEE_LIMITS).toBeNull();
-    expect(gatherFeeProblem([10n ** 12n], TSD_GATHER_FEE_LIMITS)).toBeNull();
+  it("pins 0.02 TXC per payment and 0.4 TXC per group (change with a reviewed release)", () => {
+    expect(TSD_GATHER_FEE_LIMITS).toEqual({ perItem: 2_000_000n, group: 40_000_000n });
+    const full = Array.from({ length: GATHER_MAX_ITEMS }, () => 2_000_000n);
+    expect(gatherFeeProblem(full, TSD_GATHER_FEE_LIMITS)).toBeNull();
+    expect(gatherFeeProblem([2_000_001n], TSD_GATHER_FEE_LIMITS)).toMatch(
+      /item 1 pays a 0\.02000001 TXC fee, above Vault's limit of 0\.02 TXC per payment/,
+    );
+  });
+  it("enforces the per-payment limit on a real request, at and just above 0.02 TXC", async () => {
+    const wide = (fee: bigint) =>
+      gatherItem({
+        coins: [coin({ index: 1 }), coin({ index: 0 }, 3_000_000n), fee0(), fee0(), fee0()],
+        fee,
+      });
+    await expect(review([wide(2_000_000n)])).resolves.toBeTruthy();
+    await expect(review([wide(2_000_001n)])).rejects.toThrow(
+      /item 1 pays a 0\.02000001 TXC fee, above Vault's limit/,
+    );
   });
   it("allows fees at the limits", () => {
     expect(gatherFeeProblem([10_000n, 10_000n, 5_000n], limits)).toBeNull();
